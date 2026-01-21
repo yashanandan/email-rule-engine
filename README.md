@@ -26,7 +26,7 @@ A standalone Python script that integrates with email provider APIs to perform r
 ## Project Structure
 
 ```
-happyfox/
+email-rule-engine/
 ├── src/
 │   ├── database/           # Database models and connection
 │   ├── providers/          # Email provider implementations
@@ -53,7 +53,7 @@ happyfox/
 ### 1. Clone and Setup
 
 ```bash
-git clone <repository-url>
+git clone git@github.com:yashanandan/email-rule-engine.git
 cd email-rule-engine
 
 # Create virtual environment
