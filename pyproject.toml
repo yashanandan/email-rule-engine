@@ -1,0 +1,76 @@
+[project]
+name = "email-rule-processor"
+version = "1.0.0"
+description = "A standalone Python script that integrates with email provider APIs to perform rule-based operations on emails."
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [
+    {name = "Your Name", email = "your.email@example.com"}
+]
+keywords = ["email", "automation", "rules", "gmail", "outlook", "yahoo"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Communications :: Email",
+]
+
+dependencies = [
+    "SQLAlchemy>=2.0.36",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.4",
+    "pytest-cov>=6.0.0",
+]
+gmail = [
+    "google-api-python-client>=2.159.0",
+    "google-auth-httplib2>=0.2.0",
+    "google-auth-oauthlib>=1.2.1",
+]
+outlook = [
+    "msal>=1.31.1",
+    "msgraph-sdk>=1.14.0",
+]
+yahoo = [
+    "requests-oauthlib>=2.0.0",
+]
+all = [
+    "google-api-python-client>=2.159.0",
+    "google-auth-httplib2>=0.2.0",
+    "google-auth-oauthlib>=1.2.1",
+    "msal>=1.31.1",
+    "msgraph-sdk>=1.14.0",
+    "requests-oauthlib>=2.0.0",
+]
+
+[project.scripts]
+fetch-emails = "fetch_emails:main"
+process-emails = "process_emails:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/tests/*", "*/__pycache__/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

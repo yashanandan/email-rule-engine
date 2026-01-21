@@ -1,0 +1,43 @@
+# Talisman Configuration
+# Pre-commit hook to prevent secrets from being committed
+# See: https://github.com/thoughtworks/talisman
+
+threshold: medium
+
+fileignoreconfig:
+  - filename: .env.example
+    checksum: ""
+    ignore_detectors:
+      - filecontent
+
+  - filename: README.md
+    checksum: ""
+    ignore_detectors:
+      - filecontent
+
+  - filename: .spec/providers/GMAIL_SPEC.md
+    checksum: ""
+    ignore_detectors:
+      - filecontent
+
+  - filename: .spec/providers/OUTLOOK_SPEC.md
+    checksum: ""
+    ignore_detectors:
+      - filecontent
+
+  - filename: .spec/providers/YAHOO_SPEC.md
+    checksum: ""
+    ignore_detectors:
+      - filecontent
+
+scopeconfig:
+  - scope: python
+    allowed_patterns:
+      - .*_example.*
+      - .*\.example.*
+
+custom_patterns:
+  - "(?i)password\\s*=\\s*['\"][^'\"]+['\"]"
+  - "(?i)api[_-]?key\\s*=\\s*['\"][^'\"]+['\"]"
+  - "(?i)secret\\s*=\\s*['\"][^'\"]+['\"]"
+  - "(?i)token\\s*=\\s*['\"][^'\"]+['\"]"

@@ -1,0 +1,27 @@
+# Email Rule Processor - Dependencies
+# Python 3.12+
+
+# Database
+SQLAlchemy>=2.0.36
+
+# Environment management
+python-dotenv>=1.0.1
+
+# Testing
+pytest>=8.3.4
+pytest-cov>=6.0.0
+
+# HTTP requests (for token revocation)
+requests>=2.32.3
+
+# Gmail Provider
+google-api-python-client>=2.159.0
+google-auth-httplib2>=0.2.0
+google-auth-oauthlib>=1.2.1
+
+# Outlook/Microsoft Graph (uncomment when needed)
+# msal>=1.31.1
+# msgraph-sdk>=1.14.0
+
+# Yahoo (uncomment when needed)
+# requests-oauthlib>=2.0.0

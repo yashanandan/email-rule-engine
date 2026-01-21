@@ -1,0 +1,29 @@
+{
+    "name": "Rule 1 - Interview emails from tenmiles.com",
+    "predicate": "all",
+    "conditions": [
+        {
+            "field": "from",
+            "predicate": "contains",
+            "value": "tenmiles.com"
+        },
+        {
+            "field": "subject",
+            "predicate": "contains",
+            "value": "Interview"
+        },
+        {
+            "field": "received_date",
+            "predicate": "less_than_days",
+            "value": 2
+        }
+    ],
+    "actions": [
+        {
+            "action_type": "move_to_inbox"
+        },
+        {
+            "action_type": "mark_as_read"
+        }
+    ]
+}
