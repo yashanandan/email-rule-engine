@@ -54,7 +54,7 @@ happyfox/
 
 ```bash
 git clone <repository-url>
-cd happyfox
+cd email-rule-engine
 
 # Create virtual environment
 python3.12 -m venv venv
