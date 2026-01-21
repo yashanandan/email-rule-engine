@@ -147,6 +147,51 @@ python process_emails.py gmail -v
 | `--dry-run` | Evaluate without executing | False |
 | `-v, --verbose` | Enable verbose logging | False |
 
+### How Actions Work
+
+Actions are executed **directly on the email provider** (e.g., Gmail) via API, not on the local database.
+
+```
+┌──────────────┐    ┌─────────────┐    ┌──────────────┐
+│  Local DB    │───>│ Rule Engine │───>│  Gmail API   │
+│ (read only)  │    │ (evaluate)  │    │ (execute)    │
+└──────────────┘    └─────────────┘    └──────────────┘
+```
+
+**After processing:**
+- ✅ Gmail reflects the changes (email marked as read, moved to bin, etc.)
+- ⚠️ Local database still has the old state
+
+### Syncing Database After Processing
+
+To update the local database with the latest state from Gmail, re-run the fetch command:
+
+```bash
+# Re-fetch to sync database with Gmail
+python fetch_emails.py gmail --query "your-original-query"
+
+# Or fetch all recent emails
+python fetch_emails.py gmail
+```
+
+This updates `is_read`, `labels`, and `folder` for existing emails without creating duplicates.
+
+### Recommended Workflow
+
+```bash
+# 1. Fetch emails
+python fetch_emails.py gmail --query "from:example.com"
+
+# 2. Dry run to verify matches
+python process_emails.py gmail --rules-file rules/my_rule.json --dry-run -v
+
+# 3. Execute actions
+python process_emails.py gmail --rules-file rules/my_rule.json -v
+
+# 4. Sync database (optional)
+python fetch_emails.py gmail --query "from:example.com"
+```
+
 ## Creating Rules
 
 Rules are defined in JSON files. Each file contains ONE rule with multiple conditions and actions.
@@ -222,7 +267,65 @@ Rules are defined in JSON files. Each file contains ONE rule with multiple condi
 
 ### Example Rules
 
-See `rules/` directory for example rule files.
+**1. Match ANY condition with single action:**
+
+```json
+{
+    "name": "Mark newsletters as read",
+    "predicate": "any",
+    "conditions": [
+        { "field": "subject", "predicate": "contains", "value": "newsletter" },
+        { "field": "from", "predicate": "contains", "value": "newsletter@" }
+    ],
+    "actions": [
+        { "action_type": "mark_as_read" }
+    ]
+}
+```
+
+**2. Match ALL conditions with multiple actions:**
+
+```json
+{
+    "name": "Handle interview emails from company",
+    "predicate": "all",
+    "conditions": [
+        { "field": "from", "predicate": "contains", "value": "company.com" },
+        { "field": "subject", "predicate": "contains", "value": "Interview" },
+        { "field": "received_date", "predicate": "less_than_days", "value": 2 }
+    ],
+    "actions": [
+        { "action_type": "move_to_inbox" },
+        { "action_type": "mark_as_read" }
+    ]
+}
+```
+
+**3. Using date predicates:**
+
+```json
+{
+    "name": "Archive old promotional emails",
+    "predicate": "all",
+    "conditions": [
+        { "field": "subject", "predicate": "contains", "value": "promo" },
+        { "field": "received_date", "predicate": "greater_than_months", "value": 3 }
+    ],
+    "actions": [
+        { "action_type": "move_to_bin" }
+    ]
+}
+```
+
+> 💡 **Tip:** Create one JSON file per rule in the `rules/` directory. Rules are loaded and processed in **alphabetical order** by filename. To control execution sequence, prefix filenames with numbers:
+> ```
+> rules/
+> ├── 01_urgent_emails.json      # Processed first
+> ├── 02_newsletters.json        # Processed second
+> └── 03_archive_old.json        # Processed last
+> ```
+
+See `rules/` directory for more example rule files.
 
 ## Running Tests
 
@@ -267,11 +370,75 @@ with db.session_scope() as session:
 ### Using SQLite CLI
 
 ```bash
+# Open database in interactive mode
 sqlite3 emails.db
+
+# Enable pretty output
+.headers on
+.mode column
+
+# List tables and schema
 .tables
 .schema emails
-SELECT id, sender, subject, received_date FROM emails LIMIT 10;
+
+# Exit
 .exit
+```
+
+### Useful SQL Queries
+
+```bash
+# Quick query (one-liner, no interactive mode)
+sqlite3 -header -column emails.db "SELECT id, sender, subject FROM emails LIMIT 5;"
+```
+
+**Count emails:**
+```sql
+SELECT COUNT(*) as total FROM emails;
+SELECT COUNT(*) as unread FROM emails WHERE is_read = 0;
+SELECT provider, COUNT(*) as count FROM emails GROUP BY provider;
+```
+
+**Search by sender or subject:**
+```sql
+SELECT id, sender, subject, received_date 
+FROM emails 
+WHERE sender LIKE '%example.com%';
+
+SELECT id, sender, subject 
+FROM emails 
+WHERE subject LIKE '%newsletter%';
+```
+
+**Filter by date:**
+```sql
+-- Emails from the last 7 days
+SELECT id, sender, subject, received_date 
+FROM emails 
+WHERE received_date >= datetime('now', '-7 days');
+
+-- Emails from a specific date range
+SELECT id, sender, subject, received_date 
+FROM emails 
+WHERE received_date BETWEEN '2026-01-01' AND '2026-01-31';
+```
+
+**Check email status:**
+```sql
+-- Find all unread emails
+SELECT id, sender, subject FROM emails WHERE is_read = 0;
+
+-- Find emails by folder
+SELECT id, sender, subject FROM emails WHERE folder = 'INBOX';
+```
+
+**Verify rule matches (example):**
+```sql
+-- Emails matching: from contains 'company' AND subject contains 'interview'
+SELECT id, sender, subject, received_date 
+FROM emails 
+WHERE sender LIKE '%company%' 
+  AND subject LIKE '%interview%';
 ```
 
 ### Database Schema
@@ -292,6 +459,51 @@ SELECT id, sender, subject, received_date FROM emails LIMIT 10;
 | folder | VARCHAR(100) | Current folder |
 | created_at | DATETIME | Record creation time |
 | updated_at | DATETIME | Last update time |
+
+## Logging
+
+Logs are written to both **console** and **log files** with daily rotation.
+
+### Log Files Location
+
+```
+logs/
+├── fetch_emails.log           # Current day's fetch logs
+├── fetch_emails.log.2026-01-20  # Previous day
+├── process_emails.log         # Current day's process logs
+└── process_emails.log.2026-01-20
+```
+
+### Log Retention
+
+- Logs are rotated daily at midnight
+- Last 30 days of logs are retained
+- Older logs are automatically deleted
+
+### Viewing Logs
+
+```bash
+# View latest fetch logs
+tail -f logs/fetch_emails.log
+
+# View latest process logs
+tail -f logs/process_emails.log
+
+# Search for errors
+grep ERROR logs/*.log
+
+# View logs from a specific date
+cat logs/fetch_emails.log.2026-01-20
+```
+
+### Verbose Mode
+
+Use `-v` flag for debug-level logging:
+
+```bash
+python fetch_emails.py gmail -v
+python process_emails.py gmail --dry-run -v
+```
 
 ## Security
 

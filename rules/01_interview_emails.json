@@ -1,29 +1,26 @@
 {
-    "name": "Rule 1 - Interview emails from tenmiles.com",
+    "name": "Interview emails from happyfox",
     "predicate": "all",
     "conditions": [
         {
             "field": "from",
             "predicate": "contains",
-            "value": "tenmiles.com"
+            "value": "krithika_k"
         },
         {
             "field": "subject",
             "predicate": "contains",
-            "value": "Interview"
+            "value": "happyfox"
         },
         {
             "field": "received_date",
             "predicate": "less_than_days",
-            "value": 2
+            "value": 10
         }
     ],
     "actions": [
         {
-            "action_type": "move_to_inbox"
-        },
-        {
-            "action_type": "mark_as_read"
+            "action_type": "mark_as_unread"
         }
     ]
 }

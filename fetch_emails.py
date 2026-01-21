@@ -13,13 +13,8 @@ from pathlib import Path
 
 from src.database import DatabaseConnection, Email
 from src.providers.base import BaseEmailProvider, EmailData
-from src.utils import load_env
+from src.utils import load_env, setup_logging
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
 logger = logging.getLogger(__name__)
 
 
@@ -161,8 +156,9 @@ def main() -> int:
 
     args = parser.parse_args()
 
-    if args.verbose:
-        logging.getLogger().setLevel(logging.DEBUG)
+    # Setup logging with file output
+    log_level = logging.DEBUG if args.verbose else logging.INFO
+    setup_logging(name="fetch_emails", level=log_level)
 
     # Load environment variables
     load_env()

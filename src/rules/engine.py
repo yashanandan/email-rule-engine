@@ -72,7 +72,7 @@ class RuleEngine:
             raise FileNotFoundError(f"Rules directory not found: {directory}")
 
         rules = []
-        for json_file in dir_path.glob("*.json"):
+        for json_file in sorted(dir_path.glob("*.json")):
             try:
                 rule = self.load_rule_from_file(json_file)
                 rules.append(rule)
