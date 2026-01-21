@@ -4,7 +4,6 @@ version = "1.0.0"
 description = "A standalone Python script that integrates with email provider APIs to perform rule-based operations on emails."
 readme = "README.md"
 requires-python = ">=3.12"
-license = {text = "MIT"}
 authors = [
     {name = "Your Name", email = "your.email@example.com"}
 ]

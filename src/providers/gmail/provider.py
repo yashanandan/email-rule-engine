@@ -17,6 +17,9 @@ logger = logging.getLogger(__name__)
 LABEL_UNREAD = "UNREAD"
 LABEL_INBOX = "INBOX"
 
+# Gmail API limits
+MAX_RESULTS_LIMIT = 500  # Gmail API maximum per request (pagination not implemented)
+
 
 class GmailProvider(BaseEmailProvider):
     """Gmail email provider using the Gmail API."""
@@ -98,6 +101,14 @@ class GmailProvider(BaseEmailProvider):
         if not self._service:
             logger.error("Not authenticated. Call authenticate() first.")
             return []
+
+        # Cap max_results at provider limit
+        if max_results > MAX_RESULTS_LIMIT:
+            logger.warning(
+                f"Requested {max_results} emails, but Gmail API limit is {MAX_RESULTS_LIMIT}. "
+                f"Capping to {MAX_RESULTS_LIMIT}. Pagination is required to fetch more."
+            )
+            max_results = MAX_RESULTS_LIMIT
 
         try:
             # Build the query

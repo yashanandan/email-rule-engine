@@ -530,6 +530,25 @@ Never commit sensitive information. Use the `.env` file for:
 
 OAuth tokens are stored in `.tokens/` directory, which is gitignored.
 
+## Known Limitations
+
+### Planned Features
+
+| Feature | Description | Reason | Status |
+|---------|-------------|--------|--------|
+| **Pagination** | Fetching more than 500 emails requires pagination support. Currently only the first page of results is fetched. | Provider-agnostic feature needed for all email providers. Requires additional API calls and state management. | 🔜 Planned |
+
+> **Note:** The `--max-results` parameter is capped by provider API limits (Gmail: 500 per page). To fetch more emails, pagination must be implemented.
+
+### Current Limitations
+
+| Limitation | Description | Reason |
+|------------|-------------|--------|
+| **No attachment support** | Emails are fetched but attachments are not downloaded or stored. Rules cannot filter by attachment name or type. | Would increase storage and is not required at this point. |
+| **Body may contain HTML** | If an email has no plain text version, the HTML body is stored. Rules matching on the "message" field might match HTML tags. | This could increase the message size if there is no plain text version. |
+| **Single account per session** | OAuth token is per account. Cannot process multiple Gmail accounts in a single run. | Simplifies authentication flow. Multi-account support would require token management per account. |
+| **Actions don't sync to local DB** | After processing (mark read, move to bin), the local database is not automatically updated. Re-run `fetch_emails.py` to sync the latest state from Gmail. | Keeps the scripts simple and stateless. Database is a cache, Provider API is the source of truth. |
+
 ## Dependency Updates
 
 This project uses Dependabot to keep dependencies up to date. See `.github/dependabot.yml`.
@@ -540,7 +559,3 @@ This project uses Dependabot to keep dependencies up to date. See `.github/depen
 2. Make your changes
 3. Run tests: `pytest`
 4. Submit a pull request
-
-## License
-
-MIT License - see LICENSE file for details
