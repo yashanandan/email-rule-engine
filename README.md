@@ -121,6 +121,8 @@ python fetch_emails.py gmail -v
 | `--db-path` | Path to SQLite database | emails.db |
 | `-v, --verbose` | Enable verbose logging | False |
 
+> **Note:** The `--max-results` parameter is capped by provider API limits (Gmail: 500 per page). To fetch more emails, pagination must be implemented.
+
 ### Processing Emails with Rules
 
 ```bash
@@ -532,21 +534,12 @@ OAuth tokens are stored in `.tokens/` directory, which is gitignored.
 
 ## Known Limitations
 
-### Planned Features
-
-| Feature | Description | Reason | Status |
-|---------|-------------|--------|--------|
-| **Pagination** | Fetching more than 500 emails requires pagination support. Currently only the first page of results is fetched. | Provider-agnostic feature needed for all email providers. Requires additional API calls and state management. | 🔜 Planned |
-
-> **Note:** The `--max-results` parameter is capped by provider API limits (Gmail: 500 per page). To fetch more emails, pagination must be implemented.
-
-### Current Limitations
-
-| Limitation | Description | Reason |
-|------------|-------------|--------|
-| **No attachment support** | Emails are fetched but attachments are not downloaded or stored. Rules cannot filter by attachment name or type. | Would increase storage and is not required at this point. |
-| **Body may contain HTML** | If an email has no plain text version, the HTML body is stored. Rules matching on the "message" field might match HTML tags. | This could increase the message size if there is no plain text version. |
-| **Single account per session** | OAuth token is per account. Cannot process multiple Gmail accounts in a single run. | Simplifies authentication flow. Multi-account support would require token management per account. |
+| Limitation | Why this is a problem? | Why I chose not to leave it as is? |
+|------------|------------------------|------------------------------------|
+| **Pagination** | Currently only the first page of results is fetched for any query. | Provider-agnostic feature needed for all email providers and this equires additional API calls and state management for each provider, so went with a simpler approach of using query parameters to fetch specific emails|
+| **No attachment support** | Emails are fetched but attachments are not downloaded or stored. Rules cannot filter by attachment name or type. | Would increase storage and different db approach |
+| **Body may contain HTML** | If an email has no plain text version, the HTML body is stored. Rules matching on the "message" field might match HTML tags. | This would add aditional steps to parse and store the message, will also need to decide on what all HTML tags to match and store.|
+| **Single account per session** | OAuth token is per account. Cannot process multiple Gmail accounts in a single run. | Simplifies authentication flow, Multi-account support would require token management per account. Also given that this is going to be a standalone script this should be enough. |
 | **Actions don't sync to local DB** | After processing (mark read, move to bin), the local database is not automatically updated. Re-run `fetch_emails.py` to sync the latest state from Gmail. | Keeps the scripts simple and stateless. Database is a cache, Provider API is the source of truth. |
 
 ## Dependency Updates

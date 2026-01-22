@@ -46,7 +46,7 @@
   - How to run the script
   - How to run the test file
   - How to get access to the database
-  - How to get the API key for GMail
+  - How to get the API key for the email provider
 - Ensure the project is extensible to more than one email provider
   - Create a <PROVIDER_SPEC>.md file for every provider before implementing, implement only after the user's confirmation
   - The spec file must be created under .spec/providers
