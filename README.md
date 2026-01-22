@@ -2,6 +2,8 @@
 
 A standalone Python script that integrates with email provider APIs to perform rule-based operations on emails.
 
+> ⚠️ **Disclaimer**: This project was developed using AI Coding Assistants with developer supervision. While care has been taken to review and validate the code, there may be instances where certain decisions or implementations were overlooked by the developer. Please review the code and use at your own discretion.
+
 ## Features
 
 - **OAuth 2.0 Authentication**: Secure authentication with email providers
