@@ -27,7 +27,7 @@ dev = [
     "pytest-cov>=6.0.0",
 ]
 gmail = [
-    "google-api-python-client>=2.159.0",
+    "google-api-python-client>=2.194.0",
     "google-auth-httplib2>=0.2.0",
     "google-auth-oauthlib>=1.2.1",
 ]
@@ -39,7 +39,7 @@ yahoo = [
     "requests-oauthlib>=2.0.0",
 ]
 all = [
-    "google-api-python-client>=2.159.0",
+    "google-api-python-client>=2.194.0",
     "google-auth-httplib2>=0.2.0",
     "google-auth-oauthlib>=1.2.1",
     "msal>=1.31.1",
