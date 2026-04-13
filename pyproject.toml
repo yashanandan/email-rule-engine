@@ -32,7 +32,7 @@ gmail = [
     "google-auth-oauthlib>=1.2.1",
 ]
 outlook = [
-    "msal>=1.31.1",
+    "msal>=1.36.0",
     "msgraph-sdk>=1.14.0",
 ]
 yahoo = [
@@ -42,7 +42,7 @@ all = [
     "google-api-python-client>=2.159.0",
     "google-auth-httplib2>=0.2.0",
     "google-auth-oauthlib>=1.2.1",
-    "msal>=1.31.1",
+    "msal>=1.36.0",
     "msgraph-sdk>=1.14.0",
     "requests-oauthlib>=2.0.0",
 ]
